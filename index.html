@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRoute | Prototipo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="phone-frame" aria-label="Prototipo movil SafeRoute">
+    <section id="screen-splash" class="screen active" data-nav="home">
+      <div class="ambient ambient-a"></div>
+      <div class="ambient ambient-b"></div>
+
+      <div class="splash-content">
+        <img class="splash-logo" src="saferoute_logo.png" alt="SafeRoute" />
+        <p class="hero-copy">
+          Consulta rutas de bus, evita zonas con reportes y toma decisiones mas seguras
+          antes de subir al siguiente paradero.
+        </p>
+
+        <button class="primary-btn full" data-go="screen-login">Iniciar viaje seguro</button>
+      </div>
+    </section>
+
+    <section id="screen-login" class="screen" data-nav="home">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-splash" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Acceso</span>
+      </div>
+
+      <div class="content login-layout">
+        <div class="section-intro">
+          <img class="section-emblem" src="saferoute_emblema.png" alt="Emblema SafeRoute" />
+          <span class="eyebrow">Demo de pasajero</span>
+          <h2>Ingresa a tu cuenta</h2>
+          <p class="muted">
+            Revisa buses cercanos, rutas recomendadas y alertas preventivas desde una experiencia
+            visual mas clara.
+          </p>
+        </div>
+
+        <div class="credential-card">
+          <strong>Credenciales demo</strong>
+          <span>Katherine Forero - kate@email.com</span>
+          <small>Contrasena: hola123456</small>
+        </div>
+
+        <div class="form-card">
+          <label for="login-email">Correo electronico</label>
+          <input id="login-email" type="email" autocomplete="username" value="kate@email.com" />
+
+          <label for="login-password">Contrasena</label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            value="hola123456"
+          />
+
+          <div id="login-feedback" class="feedback error hidden" aria-live="polite"></div>
+
+          <button class="primary-btn full" data-action="login">Ingresar</button>
+          <button class="secondary-btn full" data-action="guest">Continuar como invitado</button>
+        </div>
+
+        <div class="note-card muted-card">
+          <strong>Modo prototipo</strong>
+          <span>
+            La informacion visualiza mapas, alertas, aforo y reportes simulados para demostrar la
+            experiencia de la app movil.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-home" class="screen" data-nav="home">
+      <header class="app-header">
+        <div class="header-brand">
+          <img class="header-emblem" src="saferoute_emblema.png" alt="SafeRoute" />
+          <div>
+          <small>Ubicacion actual</small>
+          <strong>Guayaquil, Ecuador</strong>
+          <span class="header-user" data-user-greeting>Hola, Katherine</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="profile-btn menu-btn" data-go="screen-menu" aria-label="Abrir menu">
+            <span class="menu-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-box" data-go="screen-search">
+        <span class="search-label">Buscar destino o paradero</span>
+        <input readonly value="ESPOL, Malecon 2000, Universidad de Guayaquil..." />
+      </div>
+
+      <div class="map-card">
+        <div class="map-shell">
+          <iframe
+            class="map-frame"
+            title="Mapa de Guayaquil"
+            loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-79.953%2C-2.210%2C-79.860%2C-2.095&layer=mapnik"
+          ></iframe>
+          <div class="map-fade"></div>
+          <svg class="map-route-overlay" viewBox="0 0 360 304" aria-hidden="true">
+            <path class="route-shadow" d="M48 208 C92 198, 136 184, 178 168 S264 134, 316 114"></path>
+            <path class="route-primary" d="M48 208 C92 198, 136 184, 178 168 S264 134, 316 114"></path>
+            <circle class="route-node route-start" cx="48" cy="208" r="8"></circle>
+            <circle class="route-node route-mid" cx="178" cy="168" r="7"></circle>
+            <circle class="route-node route-end" cx="316" cy="114" r="8"></circle>
+          </svg>
+          <div class="map-toolbar">
+            <span class="map-chip primary">Ruta segura activa</span>
+            <span class="map-chip">Guayaquil</span>
+          </div>
+        </div>
+
+        <div class="map-overlay">
+          <div>
+            <small>Vista general</small>
+            <strong>Explora rutas, paraderos y zonas de riesgo</strong>
+          </div>
+          <div class="map-overlay-actions">
+            <span class="status-pill">Demo</span>
+            <button
+              class="map-toggle-btn"
+              type="button"
+              data-action="toggle-map-info"
+              aria-expanded="true"
+              aria-label="Minimizar vista general"
+            >
+              <span class="chevron-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <button
+          class="map-info-fab hidden"
+          type="button"
+          data-action="toggle-map-info"
+          aria-label="Mostrar vista general"
+        >
+          i
+        </button>
+      </div>
+
+      <div class="quick-grid">
+        <button class="feature-card" data-go="screen-route">
+          <span>Ruta segura</span>
+          <small>Comparar tiempo y riesgo</small>
+        </button>
+        <button class="feature-card" data-go="screen-heatmap">
+          <span>Mapa de calor</span>
+          <small>Visualizar zonas sensibles</small>
+        </button>
+        <button class="feature-card" data-go="screen-report">
+          <span>Reportar</span>
+          <small>Incidentes y paraderos</small>
+        </button>
+        <button class="feature-card" data-go="screen-bus">
+          <span>Bus cercano</span>
+          <small>Tiempo y ocupacion</small>
+        </button>
+      </div>
+
+      <div class="journey-card">
+        <div class="journey-copy">
+          <small>Seguimiento activo</small>
+          <strong>ESPOL - Campus Prosperina</strong>
+          <p>Tu ruta actual evita 2 paraderos con baja iluminacion y mantiene el tiempo estable.</p>
+        </div>
+        <button class="inline-link" data-go="screen-route">Ver detalle</button>
+      </div>
+
+      <div class="alert-card warning" data-go="screen-alert">
+        <strong>Alerta preventiva</strong>
+        <p>Zona con reportes recientes a 450 m. Toca para revisar la alternativa sugerida.</p>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="active" data-go="screen-home" aria-label="Inicio">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 11.2L12 5l7 6.2"></path>
+            <path d="M7.5 10.8V18h9v-7.2"></path>
+          </svg>
+        </button>
+        <button data-go="screen-route" aria-label="Ruta">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="17" r="1.8"></circle>
+            <circle cx="18" cy="7" r="1.8"></circle>
+            <path d="M7.8 15.7C10 13.1 12.4 10.9 16.2 8.8"></path>
+          </svg>
+        </button>
+        <button data-go="screen-report" aria-label="Reporte">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="4.5" width="10" height="15" rx="2.2"></rect>
+            <path d="M10 9h4"></path>
+            <path d="M10 12h4"></path>
+            <path d="M10 15h3"></path>
+          </svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="screen-search" class="screen" data-nav="home">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-home" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Buscar destino</span>
+      </div>
+
+      <div class="content">
+        <div class="section-intro">
+          <span class="eyebrow">Busqueda inteligente</span>
+          <h2>Elige a donde vas</h2>
+          <p class="muted">La ruta recomendada se actualiza con riesgo estimado, aforo y tiempo.</p>
+        </div>
+
+        <label for="destination">Destino</label>
+        <input id="destination" value="ESPOL - Campus Prosperina" />
+
+        <h3>Destinos frecuentes</h3>
+        <div class="list">
+          <button class="list-item" data-destination="ESPOL - Campus Prosperina" data-go="screen-route">
+            <div class="list-badge">EP</div>
+            <div>
+              <strong>ESPOL</strong>
+              <small>Campus Prosperina</small>
+            </div>
+          </button>
+          <button class="list-item" data-destination="Malecon 2000" data-go="screen-route">
+            <div class="list-badge">M2</div>
+            <div>
+              <strong>Malecon 2000</strong>
+              <small>Centro de Guayaquil</small>
+            </div>
+          </button>
+          <button class="list-item" data-destination="Universidad de Guayaquil" data-go="screen-route">
+            <div class="list-badge">UG</div>
+            <div>
+              <strong>Universidad de Guayaquil</strong>
+              <small>Av. Delta</small>
+            </div>
+          </button>
+        </div>
+
+        <button class="primary-btn full" data-go="screen-route">Buscar ruta segura</button>
+      </div>
+    </section>
+
+    <section id="screen-route" class="screen" data-nav="route">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-home" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Ruta recomendada</span>
+      </div>
+
+      <div class="content compact">
+        <div class="route-summary">
+          <div>
+            <small>Destino</small>
+            <strong id="route-title">ESPOL - Campus Prosperina</strong>
+            <span id="route-subtitle" class="route-subtitle">Balance entre seguridad y tiempo</span>
+          </div>
+          <span id="route-badge" class="status-pill safe">Segura</span>
+        </div>
+
+        <div class="stats-row">
+          <div><strong id="route-duration">32 min</strong><small>Tiempo</small></div>
+          <div><strong id="route-risk">Bajo</strong><small>Riesgo</small></div>
+          <div><strong id="route-load">Medio</strong><small>Aforo</small></div>
+        </div>
+
+        <div id="route-map-card" class="route-map-card">
+          <div class="map-shell small">
+            <iframe
+              class="map-frame"
+              title="Mapa de ruta sugerida"
+              loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-79.958%2C-2.228%2C-79.855%2C-2.090&layer=mapnik"
+            ></iframe>
+            <div class="map-fade"></div>
+            <svg class="map-route-overlay route-overlay-small" viewBox="0 0 360 210" aria-hidden="true">
+              <path class="route-shadow" d="M34 166 C78 144, 130 122, 180 108 S268 84, 322 46"></path>
+              <path id="route-safe-line" class="route-primary" d="M34 166 C78 144, 130 122, 180 108 S268 84, 322 46"></path>
+              <path id="route-fast-line" class="route-secondary" d="M40 170 C88 164, 138 160, 196 144 S280 112, 324 88"></path>
+              <circle class="route-node route-start" cx="34" cy="166" r="7"></circle>
+              <circle id="route-mid-node" class="route-node route-mid" cx="180" cy="108" r="6"></circle>
+              <circle class="route-node route-end" cx="322" cy="46" r="7"></circle>
+            </svg>
+            <div class="map-toolbar map-toolbar-route">
+              <span id="route-map-label" class="map-chip primary">Ruta segura</span>
+              <span id="route-map-bus" class="map-chip">B12</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Comparacion de opciones</h3>
+        <button class="route-option selected" type="button" data-route-choice="safe">
+          <div>
+            <strong>Ruta segura recomendada</strong>
+            <small>Evita paraderos con reportes y mantiene tiempos estables</small>
+          </div>
+          <span>32 min</span>
+        </button>
+        <button class="route-option" type="button" data-route-choice="fast">
+          <div>
+            <strong>Ruta mas rapida</strong>
+            <small>Reduce 7 min, pero cruza una zona con riesgo alto</small>
+          </div>
+          <span>25 min</span>
+        </button>
+
+        <button class="primary-btn full" data-go="screen-bus">Ver bus proximo</button>
+        <button class="secondary-btn full" data-go="screen-alert">Simular alerta en ruta</button>
+      </div>
+
+      <nav class="bottom-nav">
+        <button data-go="screen-home" aria-label="Inicio">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 11.2L12 5l7 6.2"></path>
+            <path d="M7.5 10.8V18h9v-7.2"></path>
+          </svg>
+        </button>
+        <button class="active" data-go="screen-route" aria-label="Ruta">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="17" r="1.8"></circle>
+            <circle cx="18" cy="7" r="1.8"></circle>
+            <path d="M7.8 15.7C10 13.1 12.4 10.9 16.2 8.8"></path>
+          </svg>
+        </button>
+        <button data-go="screen-report" aria-label="Reporte">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="4.5" width="10" height="15" rx="2.2"></rect>
+            <path d="M10 9h4"></path>
+            <path d="M10 12h4"></path>
+            <path d="M10 15h3"></path>
+          </svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="screen-bus" class="screen" data-nav="route">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-route" aria-label="Volver a la ruta">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Detalle del bus</span>
+      </div>
+
+      <div class="content">
+        <div class="bus-card">
+          <div class="bus-icon">B12</div>
+          <div>
+            <h2>Linea B12</h2>
+            <p>Proximo bus hacia ESPOL con seguimiento en tiempo real.</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div><strong>6 min</strong><small>Llegada</small></div>
+          <div><strong>Medio</strong><small>Aforo</small></div>
+          <div><strong>4.5 km</strong><small>Distancia</small></div>
+        </div>
+
+        <div class="capacity">
+          <div class="capacity-header">
+            <span>Ocupacion estimada</span>
+            <strong>62%</strong>
+          </div>
+          <div class="bar"><span style="width:62%"></span></div>
+          <small>Capacidad moderada. Aun hay espacio util para abordar sin sobreaforo critico.</small>
+        </div>
+
+        <h3>Estado de paraderos cercanos</h3>
+        <div class="mini-report">Paradero principal con iluminacion media hace 18 min</div>
+        <div class="mini-report">Reporte de bus lleno hace 25 min en la siguiente parada</div>
+        <div class="mini-report">Tiempo de espera estable durante la ultima hora</div>
+
+        <button class="primary-btn full" data-go="screen-route">Tomar esta ruta</button>
+      </div>
+    </section>
+
+    <section id="screen-alert" class="screen" data-nav="route">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-route" aria-label="Volver a la ruta">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Alerta de seguridad</span>
+      </div>
+
+      <div class="content center">
+        <div class="alert-illustration">!</div>
+        <h2>Zona con reportes recientes</h2>
+        <p class="muted">
+          Te acercas a un paradero con reportes de robo y poca iluminacion registrados en la ultima hora.
+        </p>
+
+        <div class="alert-detail">
+          <div><strong>Riesgo:</strong> Alto</div>
+          <div><strong>Distancia:</strong> 450 m</div>
+          <div><strong>Recomendacion:</strong> cambiar al corredor alterno B07</div>
+        </div>
+
+        <button class="primary-btn full" data-go="screen-route">Ver ruta alternativa</button>
+        <button class="secondary-btn full" data-go="screen-home">Continuar</button>
+      </div>
+    </section>
+
+    <section id="screen-report" class="screen" data-nav="report">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-home" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Reportar incidente</span>
+      </div>
+
+      <div class="content">
+        <div class="section-intro">
+          <span class="eyebrow">Participacion ciudadana</span>
+          <h2>Registrar novedad</h2>
+          <p class="muted">Selecciona el tipo de reporte y agrega contexto para alimentar el mapa de riesgo.</p>
+        </div>
+
+        <div class="report-grid">
+          <button data-report="Robo"><span>Robo</span></button>
+          <button data-report="Acoso"><span>Acoso</span></button>
+          <button data-report="Pelea"><span>Pelea</span></button>
+          <button data-report="Bus lleno"><span>Bus lleno</span></button>
+          <button data-report="Zona peligrosa"><span>Zona peligrosa</span></button>
+          <button data-report="Retraso"><span>Retraso</span></button>
+        </div>
+
+        <label for="report-comment">Comentario opcional</label>
+        <textarea
+          id="report-comment"
+          placeholder="Ejemplo: paradero sin iluminacion, demora inusual, aglomeracion en fila..."
+        ></textarea>
+
+        <button id="send-report" class="primary-btn full">Enviar reporte</button>
+        <div id="report-success" class="success hidden">Reporte enviado en modo demo.</div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button data-go="screen-home" aria-label="Inicio">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 11.2L12 5l7 6.2"></path>
+            <path d="M7.5 10.8V18h9v-7.2"></path>
+          </svg>
+        </button>
+        <button data-go="screen-route" aria-label="Ruta">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="17" r="1.8"></circle>
+            <circle cx="18" cy="7" r="1.8"></circle>
+            <path d="M7.8 15.7C10 13.1 12.4 10.9 16.2 8.8"></path>
+          </svg>
+        </button>
+        <button class="active" data-go="screen-report" aria-label="Reporte">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="4.5" width="10" height="15" rx="2.2"></rect>
+            <path d="M10 9h4"></path>
+            <path d="M10 12h4"></path>
+            <path d="M10 15h3"></path>
+          </svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="screen-heatmap" class="screen" data-nav="home">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-home" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Mapa de calor</span>
+      </div>
+
+      <div class="map-card heatmap-card">
+        <div class="map-shell">
+          <iframe
+            class="map-frame"
+            title="Mapa de calor de zonas de riesgo"
+            loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-79.955%2C-2.215%2C-79.855%2C-2.100&layer=mapnik"
+          ></iframe>
+          <div class="map-fade"></div>
+          <div class="heat-veil heat-low"></div>
+          <div class="heat-veil heat-medium"></div>
+          <div class="heat-veil heat-high"></div>
+          <div class="map-toolbar">
+            <span class="map-chip primary">Mapa de calor</span>
+            <span class="map-chip">Reportes simulados</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content compact">
+        <div class="legend">
+          <span><i class="green-dot"></i>Bajo</span>
+          <span><i class="yellow-dot"></i>Medio</span>
+          <span><i class="red-dot"></i>Alto</span>
+        </div>
+
+        <h3>Paraderos con mas reportes</h3>
+        <div class="list-card"><strong>Av. Quito y 9 de Octubre</strong><span>Riesgo alto - 12 reportes</span></div>
+        <div class="list-card"><strong>Terminal Rio Daule</strong><span>Riesgo medio - 7 reportes</span></div>
+        <div class="list-card"><strong>Paradero Universidad</strong><span>Riesgo bajo - 2 reportes</span></div>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen" data-nav="home">
+      <div class="top-simple">
+        <button class="icon-btn back-btn" data-go="screen-home" aria-label="Volver al inicio">
+          <span class="back-icon" aria-hidden="true"></span>
+        </button>
+        <span>Perfil</span>
+      </div>
+
+      <div class="content">
+        <div class="profile-card profile-card-large">
+          <div class="avatar">
+            <img class="avatar-emblem" src="saferoute_emblema.png" alt="SafeRoute" />
+          </div>
+          <div>
+            <strong data-user-name>Katherine Forero</strong>
+            <small data-user-email>kate@email.com</small>
+            <span class="profile-role">Pasajera frecuente</span>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <div>
+            <small>Cuenta activa</small>
+            <strong data-user-greeting>Hola, Katherine</strong>
+          </div>
+          <span class="status-pill">Demo</span>
+        </div>
+
+        <button class="menu-item" data-go="screen-home">Inicio</button>
+        <button class="menu-item" data-go="screen-route">Mi ruta segura</button>
+        <button class="menu-item" data-go="screen-heatmap">Zonas de riesgo</button>
+        <button class="menu-item" data-go="screen-report">Reportar incidente</button>
+        <button class="menu-item logout-item" data-action="logout">Cerrar sesion</button>
+
+        <div class="note-card muted-card">
+          <strong>Sobre el prototipo</strong>
+          <span>
+            SafeRoute prioriza la app movil para pasajeros: ubicacion, rutas, alertas y reportes
+            ciudadanos. No incluye consola web empresarial en este alcance.
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
