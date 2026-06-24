@@ -245,6 +245,11 @@ h3 {
   background: rgba(255, 233, 204, 0.94);
 }
 
+.status-pill.pending {
+  color: #46586f;
+  background: rgba(228, 235, 243, 0.94);
+}
+
 .primary-btn,
 .secondary-btn,
 .menu-item,
@@ -552,10 +557,19 @@ textarea {
 
 .search-box {
   margin: 10px 20px 16px;
-  padding: 14px 16px;
+  padding: 8px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.76);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
   cursor: pointer;
 }
 
@@ -573,6 +587,58 @@ textarea {
   background: transparent;
   cursor: pointer;
   color: var(--text);
+}
+
+.search-box input::placeholder {
+  color: #7a8ca4;
+}
+
+.change-destination-btn {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(15, 111, 255, 0.1);
+  color: var(--primary-dark);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.change-destination-btn.hidden {
+  display: none;
+}
+
+.swap-icon {
+  width: 16px;
+  height: 16px;
+  position: relative;
+  display: inline-block;
+}
+
+.swap-icon::before,
+.swap-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.swap-icon::before {
+  background:
+    linear-gradient(currentColor, currentColor) 2px 4px / 9px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 8px 1px / 2px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 10px 4px / 2px 2px no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+}
+
+.swap-icon::after {
+  background:
+    linear-gradient(currentColor, currentColor) 5px 10px / 9px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 4px 10px / 2px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 6px 13px / 2px 2px no-repeat;
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
 }
 
 .map-card,
@@ -624,9 +690,44 @@ textarea {
 
 .map-toolbar,
 .heat-veil,
-.map-route-overlay {
+.map-route-overlay,
+.live-bus {
   position: absolute;
   z-index: 4;
+}
+
+.live-bus {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(8, 20, 38, 0.18));
+  cursor: help;
+  z-index: 6;
+}
+
+.bus-1 {
+  left: 54px;
+  top: 178px;
+}
+
+.bus-2 {
+  left: 132px;
+  top: 116px;
+}
+
+.bus-3 {
+  left: 220px;
+  top: 88px;
+}
+
+.bus-4 {
+  left: 274px;
+  top: 146px;
+}
+
+.bus-5 {
+  left: 176px;
+  top: 214px;
 }
 
 .map-route-overlay {
@@ -1074,6 +1175,11 @@ textarea {
     linear-gradient(180deg, rgba(238, 252, 245, 0.98), rgba(245, 255, 249, 0.98));
 }
 
+.route-locked {
+  opacity: 0.74;
+  cursor: not-allowed;
+}
+
 .bus-card {
   display: flex;
   align-items: center;
@@ -1291,6 +1397,20 @@ textarea {
 .logout-item {
   color: #8f2d2d;
   background: rgba(255, 244, 244, 0.96);
+}
+
+.app-tooltip {
+  position: fixed;
+  z-index: 80;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fbff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 16px 32px rgba(8, 20, 38, 0.24);
 }
 
 .note-card {

@@ -7,19 +7,11 @@ const DEMO_USER = {
 
 const SESSION_KEY = "saferoute-demo-session";
 const PUBLIC_SCREENS = new Set(["screen-splash", "screen-login"]);
+const ROUTE_REQUIRED_MESSAGE = "Primero escoge un destino antes de continuar.";
 
 const screens = document.querySelectorAll(".screen");
 const routeTitle = document.getElementById("route-title");
 const routeSubtitle = document.getElementById("route-subtitle");
-const destinationInput = document.getElementById("destination");
-const reportSuccess = document.getElementById("report-success");
-const sendReportButton = document.getElementById("send-report");
-const loginEmail = document.getElementById("login-email");
-const loginPassword = document.getElementById("login-password");
-const loginFeedback = document.getElementById("login-feedback");
-const reportComment = document.getElementById("report-comment");
-const homeMapOverlay = document.querySelector("#screen-home .map-overlay");
-const homeMapFab = document.querySelector("#screen-home .map-info-fab");
 const routeBadge = document.getElementById("route-badge");
 const routeDuration = document.getElementById("route-duration");
 const routeRisk = document.getElementById("route-risk");
@@ -28,6 +20,28 @@ const routeMapLabel = document.getElementById("route-map-label");
 const routeMapBus = document.getElementById("route-map-bus");
 const routeMapCard = document.getElementById("route-map-card");
 const routeMidNode = document.getElementById("route-mid-node");
+const destinationInput = document.getElementById("destination");
+const homeDestinationDisplay = document.getElementById("home-destination-display");
+const changeDestinationButton = document.getElementById("change-destination-btn");
+const journeyKicker = document.getElementById("journey-kicker");
+const journeyTitle = document.getElementById("journey-title");
+const journeyDescription = document.getElementById("journey-description");
+const journeyCta = document.getElementById("journey-cta");
+const searchRouteButton = document.getElementById("search-route-button");
+const reportSuccess = document.getElementById("report-success");
+const sendReportButton = document.getElementById("send-report");
+const loginEmail = document.getElementById("login-email");
+const loginPassword = document.getElementById("login-password");
+const loginFeedback = document.getElementById("login-feedback");
+const reportComment = document.getElementById("report-comment");
+const homeMapOverlay = document.querySelector("#screen-home .map-overlay");
+const homeMapFab = document.querySelector("#screen-home .map-info-fab");
+const homeRouteOverlay = document.getElementById("home-route-overlay");
+const homeMapChipPrimary = document.getElementById("home-map-chip-primary");
+const homeMapChipSecondary = document.getElementById("home-map-chip-secondary");
+const homeMapInfoTitle = document.getElementById("home-map-info-title");
+const homeMapInfoDescription = document.getElementById("home-map-info-description");
+const appTooltip = document.getElementById("app-tooltip");
 
 const ROUTE_VARIANTS = {
   safe: {
@@ -58,6 +72,8 @@ const ROUTE_VARIANTS = {
 
 let session = loadSession();
 let activeRouteChoice = "safe";
+let selectedDestination = session?.destination?.trim() ?? "";
+let tooltipTimer = null;
 
 function loadSession() {
   try {
@@ -77,6 +93,10 @@ function saveSession(nextSession) {
   }
 
   localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
+}
+
+function hasSelectedDestination() {
+  return Boolean(selectedDestination.trim());
 }
 
 function setText(selector, value) {
@@ -111,6 +131,33 @@ function updateBottomNav(screenId) {
   });
 }
 
+function hideTooltip() {
+  if (!appTooltip) return;
+  appTooltip.classList.add("hidden");
+}
+
+function showTooltipFor(element, message) {
+  if (!appTooltip || !element) return;
+
+  const rect = element.getBoundingClientRect();
+  const width = 220;
+  const left = Math.min(
+    Math.max(rect.left + rect.width / 2 - width / 2, 12),
+    window.innerWidth - width - 12
+  );
+  const top = Math.max(rect.top - 48, 12);
+
+  appTooltip.textContent = message;
+  appTooltip.style.left = `${left}px`;
+  appTooltip.style.top = `${top}px`;
+  appTooltip.classList.remove("hidden");
+
+  window.clearTimeout(tooltipTimer);
+  tooltipTimer = window.setTimeout(() => {
+    hideTooltip();
+  }, 2200);
+}
+
 function goTo(screenId) {
   const nextScreen = PUBLIC_SCREENS.has(screenId) || session ? screenId : "screen-login";
 
@@ -121,16 +168,19 @@ function goTo(screenId) {
     target.classList.add("active");
     target.scrollTop = 0;
     updateBottomNav(nextScreen);
+    hideTooltip();
   }
 }
 
-function updateRouteDestination(destination) {
-  const cleanDestination = destination?.trim();
-  if (!cleanDestination) return;
+function setMapInfoExpanded(expanded) {
+  if (!homeMapOverlay || !homeMapFab) return;
 
-  if (destinationInput) destinationInput.value = cleanDestination;
-  if (routeTitle) routeTitle.textContent = cleanDestination;
-  if (routeSubtitle) routeSubtitle.textContent = `Ruta evaluada para ${cleanDestination}`;
+  homeMapOverlay.classList.toggle("hidden", !expanded);
+  homeMapFab.classList.toggle("hidden", expanded);
+
+  document.querySelectorAll('[data-action="toggle-map-info"]').forEach((button) => {
+    button.setAttribute("aria-expanded", String(expanded));
+  });
 }
 
 function setActiveRoute(choice = "safe") {
@@ -139,10 +189,9 @@ function setActiveRoute(choice = "safe") {
 
   activeRouteChoice = choice;
 
-  if (routeSubtitle) routeSubtitle.textContent = variant.subtitle;
   if (routeBadge) {
     routeBadge.textContent = variant.badge;
-    routeBadge.classList.remove("safe", "warning");
+    routeBadge.classList.remove("safe", "warning", "pending");
     routeBadge.classList.add(variant.badgeClass);
   }
 
@@ -151,6 +200,7 @@ function setActiveRoute(choice = "safe") {
   if (routeLoad) routeLoad.textContent = variant.load;
   if (routeMapLabel) routeMapLabel.textContent = variant.mapLabel;
   if (routeMapBus) routeMapBus.textContent = variant.bus;
+  if (routeSubtitle) routeSubtitle.textContent = variant.subtitle;
 
   if (routeMapCard) {
     routeMapCard.classList.toggle("route-mode-fast", variant.mapMode === "fast");
@@ -164,6 +214,92 @@ function setActiveRoute(choice = "safe") {
   document.querySelectorAll("[data-route-choice]").forEach((button) => {
     button.classList.toggle("selected", button.dataset.routeChoice === choice);
   });
+}
+
+function setPendingRouteUI() {
+  if (routeTitle) routeTitle.textContent = "Destino pendiente";
+  if (routeSubtitle) routeSubtitle.textContent = "Selecciona un destino para generar una ruta.";
+  if (routeBadge) {
+    routeBadge.textContent = "Pendiente";
+    routeBadge.classList.remove("safe", "warning");
+    routeBadge.classList.add("pending");
+  }
+  if (routeDuration) routeDuration.textContent = "--";
+  if (routeRisk) routeRisk.textContent = "--";
+  if (routeLoad) routeLoad.textContent = "--";
+  if (routeMapLabel) routeMapLabel.textContent = "Sin destino";
+  if (routeMapBus) routeMapBus.textContent = "--";
+  if (routeMapCard) routeMapCard.classList.remove("route-mode-fast");
+}
+
+function updateDestinationUI() {
+  const hasDestination = hasSelectedDestination();
+
+  if (destinationInput) destinationInput.value = selectedDestination;
+  if (homeDestinationDisplay) homeDestinationDisplay.value = selectedDestination;
+  if (changeDestinationButton) changeDestinationButton.classList.toggle("hidden", !hasDestination);
+  if (homeRouteOverlay) homeRouteOverlay.classList.toggle("hidden", !hasDestination);
+
+  if (homeMapChipPrimary) {
+    homeMapChipPrimary.textContent = hasDestination ? "Ruta segura activa" : "Sin ruta activa";
+  }
+
+  if (homeMapChipSecondary) {
+    homeMapChipSecondary.textContent = hasDestination ? selectedDestination : "5 buses en tiempo real";
+  }
+
+  if (homeMapInfoTitle) {
+    homeMapInfoTitle.textContent = hasDestination ? "Vista general" : "Destino requerido";
+  }
+
+  if (homeMapInfoDescription) {
+    homeMapInfoDescription.textContent = hasDestination
+      ? "Explora rutas, paraderos y zonas de riesgo"
+      : "Primero escoge un destino antes de continuar.";
+  }
+
+  if (journeyKicker) {
+    journeyKicker.textContent = hasDestination ? "Destino seleccionado" : "Destino pendiente";
+  }
+
+  if (journeyTitle) {
+    journeyTitle.textContent = hasDestination
+      ? selectedDestination
+      : "Aun no has elegido a donde vas";
+  }
+
+  if (journeyDescription) {
+    journeyDescription.textContent = hasDestination
+      ? "Ya puedes comparar una ruta segura con una ruta rapida y revisar el detalle."
+      : "Selecciona un destino para comparar una ruta segura con una ruta rapida.";
+  }
+
+  if (journeyCta) {
+    journeyCta.textContent = hasDestination ? "Ver detalle" : "Elegir destino";
+    journeyCta.dataset.go = hasDestination ? "screen-route" : "screen-search";
+  }
+
+  document.querySelectorAll("[data-route-required]").forEach((button) => {
+    button.classList.toggle("route-locked", !hasDestination);
+  });
+
+  if (!hasDestination) {
+    setPendingRouteUI();
+    return;
+  }
+
+  if (routeTitle) routeTitle.textContent = selectedDestination;
+  setActiveRoute(activeRouteChoice);
+}
+
+function setSelectedDestination(destination) {
+  selectedDestination = destination.trim();
+
+  if (session) {
+    saveSession({ ...session, destination: selectedDestination });
+  }
+
+  updateDestinationUI();
 }
 
 function showLoginFeedback(message) {
@@ -182,13 +318,16 @@ function handleLogin(mode = "user") {
   hideLoginFeedback();
 
   if (mode === "guest") {
+    selectedDestination = "";
     saveSession({
       name: "Invitado",
       email: "modo-demo@saferoute.app",
       initials: "IN",
-      greeting: "Hola, Invitado"
+      greeting: "Hola, Invitado",
+      destination: ""
     });
     updateUserUI();
+    updateDestinationUI();
     goTo("screen-home");
     return;
   }
@@ -201,21 +340,27 @@ function handleLogin(mode = "user") {
     return;
   }
 
+  selectedDestination = "";
   saveSession({
     name: DEMO_USER.name,
     email: DEMO_USER.email,
     initials: DEMO_USER.initials,
-    greeting: "Hola, Katherine"
+    greeting: "Hola, Katherine",
+    destination: ""
   });
 
   updateUserUI();
+  updateDestinationUI();
   goTo("screen-home");
 }
 
 function logout() {
   saveSession(null);
+  selectedDestination = "";
   updateUserUI();
+  updateDestinationUI();
   hideLoginFeedback();
+  hideTooltip();
 
   if (loginEmail) loginEmail.value = DEMO_USER.email;
   if (loginPassword) loginPassword.value = DEMO_USER.password;
@@ -230,17 +375,6 @@ function logout() {
   setMapInfoExpanded(true);
 
   goTo("screen-splash");
-}
-
-function setMapInfoExpanded(expanded) {
-  if (!homeMapOverlay || !homeMapFab) return;
-
-  homeMapOverlay.classList.toggle("hidden", !expanded);
-  homeMapFab.classList.toggle("hidden", expanded);
-
-  document.querySelectorAll('[data-action="toggle-map-info"]').forEach((button) => {
-    button.setAttribute("aria-expanded", String(expanded));
-  });
 }
 
 document.addEventListener("click", (event) => {
@@ -258,22 +392,26 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const goButton = event.target.closest("[data-go]");
-  if (goButton) {
-    const destination = goButton.getAttribute("data-destination");
-    if (destination) {
-      updateRouteDestination(destination);
-    } else if (destinationInput?.value.trim()) {
-      updateRouteDestination(destinationInput.value);
-    }
-
-    goTo(goButton.dataset.go);
-    return;
-  }
-
   const routeChoiceButton = event.target.closest("[data-route-choice]");
   if (routeChoiceButton) {
     setActiveRoute(routeChoiceButton.dataset.routeChoice);
+    return;
+  }
+
+  const goButton = event.target.closest("[data-go]");
+  if (goButton) {
+    const destination = goButton.getAttribute("data-destination");
+
+    if (goButton.dataset.routeRequired !== undefined && !hasSelectedDestination()) {
+      showTooltipFor(goButton, ROUTE_REQUIRED_MESSAGE);
+      return;
+    }
+
+    if (destination) {
+      setSelectedDestination(destination);
+    }
+
+    goTo(goButton.dataset.go);
     return;
   }
 
@@ -287,6 +425,20 @@ document.addEventListener("click", (event) => {
     if (reportSuccess) reportSuccess.classList.add("hidden");
   }
 });
+
+if (searchRouteButton) {
+  searchRouteButton.addEventListener("click", () => {
+    const nextDestination = destinationInput?.value.trim() ?? "";
+
+    if (!nextDestination) {
+      showTooltipFor(searchRouteButton, ROUTE_REQUIRED_MESSAGE);
+      return;
+    }
+
+    setSelectedDestination(nextDestination);
+    goTo("screen-route");
+  });
+}
 
 if (loginPassword) {
   loginPassword.addEventListener("keydown", (event) => {
@@ -328,7 +480,7 @@ if (sendReportButton) {
 }
 
 updateUserUI();
-setActiveRoute(activeRouteChoice);
+updateDestinationUI();
 
 if (session) {
   goTo("screen-home");

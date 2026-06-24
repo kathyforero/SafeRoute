@@ -95,9 +95,25 @@
         </div>
       </header>
 
-      <div class="search-box" data-go="screen-search">
-        <span class="search-label">Buscar destino o paradero</span>
-        <input readonly value="ESPOL, Malecon 2000, Universidad de Guayaquil..." />
+      <div class="search-box">
+        <div class="search-main" data-go="screen-search">
+          <span class="search-label">Buscar destino o paradero</span>
+          <input
+            id="home-destination-display"
+            readonly
+            placeholder="Selecciona un destino para empezar"
+            value=""
+          />
+        </div>
+        <button
+          id="change-destination-btn"
+          class="change-destination-btn hidden"
+          type="button"
+          data-go="screen-search"
+          aria-label="Cambiar destino"
+        >
+          <span class="swap-icon" aria-hidden="true"></span>
+        </button>
       </div>
 
       <div class="map-card">
@@ -109,7 +125,12 @@
             src="https://www.openstreetmap.org/export/embed.html?bbox=-79.953%2C-2.210%2C-79.860%2C-2.095&layer=mapnik"
           ></iframe>
           <div class="map-fade"></div>
-          <svg class="map-route-overlay" viewBox="0 0 360 304" aria-hidden="true">
+          <img class="live-bus bus-1" src="bus_icono.png" alt="Bus en tiempo real" title="Linea B12 - 0.8 km" />
+          <img class="live-bus bus-2" src="bus_icono.png" alt="Bus en tiempo real" title="Linea C7 - 1.4 km" />
+          <img class="live-bus bus-3" src="bus_icono.png" alt="Bus en tiempo real" title="Linea M5 - 2.1 km" />
+          <img class="live-bus bus-4" src="bus_icono.png" alt="Bus en tiempo real" title="Linea R2 - 1.0 km" />
+          <img class="live-bus bus-5" src="bus_icono.png" alt="Bus en tiempo real" title="Linea B21 - 2.8 km" />
+          <svg id="home-route-overlay" class="map-route-overlay" viewBox="0 0 360 304" aria-hidden="true">
             <path class="route-shadow" d="M48 208 C92 198, 136 184, 178 168 S264 134, 316 114"></path>
             <path class="route-primary" d="M48 208 C92 198, 136 184, 178 168 S264 134, 316 114"></path>
             <circle class="route-node route-start" cx="48" cy="208" r="8"></circle>
@@ -117,15 +138,15 @@
             <circle class="route-node route-end" cx="316" cy="114" r="8"></circle>
           </svg>
           <div class="map-toolbar">
-            <span class="map-chip primary">Ruta segura activa</span>
-            <span class="map-chip">Guayaquil</span>
+            <span id="home-map-chip-primary" class="map-chip primary">Sin ruta activa</span>
+            <span id="home-map-chip-secondary" class="map-chip">5 buses en tiempo real</span>
           </div>
         </div>
 
         <div class="map-overlay">
           <div>
-            <small>Vista general</small>
-            <strong>Explora rutas, paraderos y zonas de riesgo</strong>
+            <small id="home-map-info-title">Vista general</small>
+            <strong id="home-map-info-description">Primero escoge un destino antes de continuar.</strong>
           </div>
           <div class="map-overlay-actions">
             <span class="status-pill">Demo</span>
@@ -151,7 +172,7 @@
       </div>
 
       <div class="quick-grid">
-        <button class="feature-card" data-go="screen-route">
+        <button class="feature-card" data-go="screen-route" data-route-required="true">
           <span>Ruta segura</span>
           <small>Comparar tiempo y riesgo</small>
         </button>
@@ -163,7 +184,7 @@
           <span>Reportar</span>
           <small>Incidentes y paraderos</small>
         </button>
-        <button class="feature-card" data-go="screen-bus">
+        <button class="feature-card" data-go="screen-bus" data-route-required="true">
           <span>Bus cercano</span>
           <small>Tiempo y ocupacion</small>
         </button>
@@ -171,11 +192,11 @@
 
       <div class="journey-card">
         <div class="journey-copy">
-          <small>Seguimiento activo</small>
-          <strong>ESPOL - Campus Prosperina</strong>
-          <p>Tu ruta actual evita 2 paraderos con baja iluminacion y mantiene el tiempo estable.</p>
+          <small id="journey-kicker">Destino pendiente</small>
+          <strong id="journey-title">Aun no has elegido a donde vas</strong>
+          <p id="journey-description">Selecciona un destino para comparar una ruta segura con una ruta rapida.</p>
         </div>
-        <button class="inline-link" data-go="screen-route">Ver detalle</button>
+        <button id="journey-cta" class="inline-link" data-go="screen-search">Elegir destino</button>
       </div>
 
       <div class="alert-card warning" data-go="screen-alert">
@@ -190,7 +211,7 @@
             <path d="M7.5 10.8V18h9v-7.2"></path>
           </svg>
         </button>
-        <button data-go="screen-route" aria-label="Ruta">
+        <button data-go="screen-route" data-route-required="true" aria-label="Ruta">
           <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="6" cy="17" r="1.8"></circle>
             <circle cx="18" cy="7" r="1.8"></circle>
@@ -224,7 +245,7 @@
         </div>
 
         <label for="destination">Destino</label>
-        <input id="destination" value="ESPOL - Campus Prosperina" />
+        <input id="destination" placeholder="Ejemplo: ESPOL - Campus Prosperina" value="" />
 
         <h3>Destinos frecuentes</h3>
         <div class="list">
@@ -251,7 +272,7 @@
           </button>
         </div>
 
-        <button class="primary-btn full" data-go="screen-route">Buscar ruta segura</button>
+        <button id="search-route-button" class="primary-btn full" type="button">Buscar ruta segura</button>
       </div>
     </section>
 
@@ -320,7 +341,6 @@
         </button>
 
         <button class="primary-btn full" data-go="screen-bus">Ver bus proximo</button>
-        <button class="secondary-btn full" data-go="screen-alert">Simular alerta en ruta</button>
       </div>
 
       <nav class="bottom-nav">
@@ -330,7 +350,7 @@
             <path d="M7.5 10.8V18h9v-7.2"></path>
           </svg>
         </button>
-        <button class="active" data-go="screen-route" aria-label="Ruta">
+        <button class="active" data-go="screen-route" data-route-required="true" aria-label="Ruta">
           <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="6" cy="17" r="1.8"></circle>
             <circle cx="18" cy="7" r="1.8"></circle>
@@ -456,7 +476,7 @@
             <path d="M7.5 10.8V18h9v-7.2"></path>
           </svg>
         </button>
-        <button data-go="screen-route" aria-label="Ruta">
+        <button data-go="screen-route" data-route-required="true" aria-label="Ruta">
           <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="6" cy="17" r="1.8"></circle>
             <circle cx="18" cy="7" r="1.8"></circle>
@@ -544,7 +564,7 @@
         </div>
 
         <button class="menu-item" data-go="screen-home">Inicio</button>
-        <button class="menu-item" data-go="screen-route">Mi ruta segura</button>
+        <button class="menu-item" data-go="screen-route" data-route-required="true">Mi ruta segura</button>
         <button class="menu-item" data-go="screen-heatmap">Zonas de riesgo</button>
         <button class="menu-item" data-go="screen-report">Reportar incidente</button>
         <button class="menu-item logout-item" data-action="logout">Cerrar sesion</button>
@@ -559,5 +579,6 @@
       </div>
     </section>
   </main>
+  <div id="app-tooltip" class="app-tooltip hidden" role="status" aria-live="polite"></div>
 </body>
 </html>
